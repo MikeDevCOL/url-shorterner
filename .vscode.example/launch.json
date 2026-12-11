@@ -1,0 +1,18 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "Run dev",
+      "request": "launch",
+      "mainClass": "com.mikedevcol.urlshorterner.UrlShorternerApplication",
+      "args": "--spring.profiles.active=dev",
+      "env": {
+        "DATABASE_URL": "jdbc:postgresql://localhost:5432/urlshortener_db",
+        "DATABASE_USER": "admin",
+        "DATABASE_PASSWORD": "admin"
+      },
+      "preLaunchTask": "Docker Compose: Run dev Database"
+    }
+  ]
+}
