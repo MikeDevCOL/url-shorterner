@@ -13,15 +13,19 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
 
+import com.mikedevcol.urlshorterner.models.Role;
+import com.mikedevcol.urlshorterner.repository.RoleRepository;
 import com.mikedevcol.urlshorterner.repository.UserRepository;
 
 @SpringBootTest
 @Transactional
+@ActiveProfiles("test")
 class AuthControllerIntegrationTest {
 
   @Autowired
@@ -29,6 +33,9 @@ class AuthControllerIntegrationTest {
 
   @Autowired
   private UserRepository userRepository;
+
+  @Autowired
+  private RoleRepository roleRepository;
 
   @Autowired
   private PasswordEncoder passwordEncoder;
@@ -43,6 +50,10 @@ class AuthControllerIntegrationTest {
 
   @Test
   void shouldRegisterUserSuccessfully() throws Exception {
+
+    roleRepository.findByRoleName("ROLE_LIGHT_USER")
+        .orElseGet(() -> roleRepository.save(new Role(null, "ROLE_LIGHT_USER")));
+
     mockMvc.perform(post("/api/v1/auth/sign-up")
         .contextPath("/api/v1")
         .contentType(MediaType.APPLICATION_JSON)
