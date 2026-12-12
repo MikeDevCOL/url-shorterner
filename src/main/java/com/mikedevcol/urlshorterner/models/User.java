@@ -49,7 +49,9 @@ public class User implements UserDetails {
 
   @Override
   public Collection<? extends GrantedAuthority> getAuthorities() {
-    return Set.of(new SimpleGrantedAuthority("ROLE_".concat(role.getRoleName())));
+    String roleName = role.getRoleName();
+    String authority = roleName.startsWith("ROLE_") ? roleName : "ROLE_".concat(roleName);
+    return Set.of(new SimpleGrantedAuthority(authority));
   }
 
   @Override

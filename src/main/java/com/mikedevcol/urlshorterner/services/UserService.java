@@ -1,5 +1,8 @@
 package com.mikedevcol.urlshorterner.services;
 
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -12,7 +15,7 @@ import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
-public class UserService {
+public class UserService implements UserDetailsService {
 
   private final UserRepository userRepository;
   private final RoleService roleService;
@@ -29,5 +32,10 @@ public class UserService {
     user.setRole(role);
 
     return mapper.toDto(userRepository.save(user));
+  }
+
+  @Override
+  public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
+    return userRepository.findByEmail(username).orElseThrow(() -> new UsernameNotFoundException("User not found"));
   }
 }

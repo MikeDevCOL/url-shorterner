@@ -9,3 +9,8 @@ spring:
 
   jpa:
     show-sql: true
+
+jwt:
+  secret: at-least-32-characters-long-test-secret
+  expiration: 3600
+  refresh-expiration: 86400

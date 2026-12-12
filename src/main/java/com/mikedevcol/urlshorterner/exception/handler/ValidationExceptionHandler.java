@@ -5,6 +5,8 @@ import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -31,6 +33,17 @@ public class ValidationExceptionHandler {
         Instant.now());
 
     return ResponseEntity.badRequest().body(error);
+  }
+
+  @ExceptionHandler({ BadCredentialsException.class, UsernameNotFoundException.class })
+  public ResponseEntity<ApiError> handleAuthentication(Exception exception) {
+    ApiError error = new ApiError(
+        HttpStatus.UNAUTHORIZED.value(),
+        HttpStatus.UNAUTHORIZED.getReasonPhrase(),
+        "Invalid email or password",
+        Instant.now());
+
+    return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(error);
   }
 
 }

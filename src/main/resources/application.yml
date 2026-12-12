@@ -6,3 +6,8 @@ spring:
   output:
     ansi:
       enabled: always
+
+jwt:
+  secret: ${JWT_SECRET:at-least-32-characters-long-default-secret}
+  expiration: ${JWT_EXPIRATION:3600}
+  refresh-expiration: ${JWT_REFRESH_EXPIRATION:86400}

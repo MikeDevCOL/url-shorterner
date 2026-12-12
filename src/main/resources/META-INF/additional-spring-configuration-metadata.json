@@ -1,0 +1,21 @@
+{
+  "properties": [
+    {
+      "name": "jwt.secret",
+      "type": "java.lang.String",
+      "description": "A JWT secret key. At least 32 characters long."
+    },
+    {
+      "name": "jwt.expiration",
+      "type": "java.lang.Integer",
+      "description": "JWT expiration time in seconds.",
+      "defaultValue": 3600
+    },
+    {
+      "name": "jwt.refresh-expiration",
+      "type": "java.lang.Integer",
+      "description": "JWT refresh token expiration time in seconds.",
+      "defaultValue": 86400
+    }
+  ]
+}
