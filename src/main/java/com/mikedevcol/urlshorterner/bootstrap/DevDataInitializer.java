@@ -1,5 +1,7 @@
 package com.mikedevcol.urlshorterner.bootstrap;
 
+import java.util.HashSet;
+
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
@@ -44,7 +46,7 @@ public class DevDataInitializer implements ApplicationRunner {
       return;
     }
 
-    userRepository.save(new User(null, "test@test.com", "123456789", role));
+    userRepository.save(new User(null, "test@test.com", "123456789", role, new HashSet<>()));
   }
 
 }

@@ -42,6 +42,7 @@ public class AuthController {
     return authService.registerUser(userRequest);
   }
 
+  // TODO: Invalidate old refreshToken using token rotation
   @PostMapping("/login")
   public ResponseEntity<TokenResponse> login(@RequestBody LoginRequest request) {
     Authentication auth = authenticationManager.authenticate(

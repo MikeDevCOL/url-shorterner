@@ -8,7 +8,9 @@ import org.springframework.stereotype.Service;
 
 import com.mikedevcol.urlshorterner.dtos.UserRequest;
 import com.mikedevcol.urlshorterner.dtos.UserResponse;
+import com.mikedevcol.urlshorterner.exception.DataNotFoundException;
 import com.mikedevcol.urlshorterner.mappers.UserMapper;
+import com.mikedevcol.urlshorterner.models.User;
 import com.mikedevcol.urlshorterner.repository.UserRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -37,5 +39,10 @@ public class UserService implements UserDetailsService {
   @Override
   public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
     return userRepository.findByEmail(username).orElseThrow(() -> new UsernameNotFoundException("User not found"));
+  }
+
+  public User findUserByRefreshToken(String token) {
+    return userRepository.findByToken(token)
+        .orElseThrow(() -> new DataNotFoundException("User not found with the provided token"));
   }
 }

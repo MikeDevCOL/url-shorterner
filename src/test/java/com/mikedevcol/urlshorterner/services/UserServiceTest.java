@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.util.HashSet;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -22,54 +24,54 @@ import com.mikedevcol.urlshorterner.repository.UserRepository;
 @ExtendWith(MockitoExtension.class)
 class UserServiceTest {
 
-  @Mock
-  private UserRepository userRepository;
+	@Mock
+	private UserRepository userRepository;
 
-  @Mock
-  private RoleService roleService;
+	@Mock
+	private RoleService roleService;
 
-  @Mock
-  private UserMapper mapper;
+	@Mock
+	private UserMapper mapper;
 
-  @Mock
-  private PasswordEncoder passwordEncoder;
+	@Mock
+	private PasswordEncoder passwordEncoder;
 
-  @InjectMocks
-  private UserService userService;
+	@InjectMocks
+	private UserService userService;
 
-  @Test
-  void shouldCreateLightUserSuccessfullyWhenCreationDataIsValid() {
+	@Test
+	void shouldCreateLightUserSuccessfullyWhenCreationDataIsValid() {
 
-    var userRequest = new UserRequest("test@test.com", "test_password");
-    var encodedRequest = new UserRequest("test@test.com", "encoded_password");
+		var userRequest = new UserRequest("test@test.com", "test_password");
+		var encodedRequest = new UserRequest("test@test.com", "encoded_password");
 
-    var role = new Role(1, "ROLE_LIGHT_USER");
-    var user = new User(1L, "test@test.com", "encoded_password", role);
+		var role = new Role(1, "ROLE_LIGHT_USER");
+		var user = new User(1L, "test@test.com", "encoded_password", role, new HashSet<>());
 
-    var userResponse = new UserResponse(
-        1L,
-        "test@test.com",
-        "ROLE_LIGHT_USER");
+		var userResponse = new UserResponse(
+				1L,
+				"test@test.com",
+				"ROLE_LIGHT_USER");
 
-    when(roleService.getRoleByName("ROLE_LIGHT_USER"))
-        .thenReturn(role);
+		when(roleService.getRoleByName("ROLE_LIGHT_USER"))
+				.thenReturn(role);
 
-    when(passwordEncoder.encode("test_password"))
-        .thenReturn("encoded_password");
+		when(passwordEncoder.encode("test_password"))
+				.thenReturn("encoded_password");
 
-    when(mapper.toEntity(encodedRequest))
-        .thenReturn(user);
+		when(mapper.toEntity(encodedRequest))
+				.thenReturn(user);
 
-    when(userRepository.save(user))
-        .thenReturn(user);
+		when(userRepository.save(user))
+				.thenReturn(user);
 
-    when(mapper.toDto(user))
-        .thenReturn(userResponse);
+		when(mapper.toDto(user))
+				.thenReturn(userResponse);
 
-    var result = userService.createLightUser(userRequest);
+		var result = userService.createLightUser(userRequest);
 
-    assertEquals(userResponse, result);
+		assertEquals(userResponse, result);
 
-    verify(userRepository).save(user);
-  }
+		verify(userRepository).save(user);
+	}
 }

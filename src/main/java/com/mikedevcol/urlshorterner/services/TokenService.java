@@ -17,6 +17,7 @@ import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.mikedevcol.urlshorterner.exception.DataNotFoundException;
 import com.mikedevcol.urlshorterner.models.RefreshToken;
 import com.mikedevcol.urlshorterner.models.User;
 import com.mikedevcol.urlshorterner.repository.RefreshTokenRepository;
@@ -57,10 +58,34 @@ public class TokenService {
     return encoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
   }
 
+  public RefreshToken findTokenEntityByToken(String token) {
+    return refreshTokenRepository.findByToken(token).orElseThrow(() -> new DataNotFoundException("Cannot find token"));
+  }
+
   @Transactional
   public String generateRefreshToken(Authentication authentication) {
-    byte[] bytes = new byte[32];
 
+    var userDetails = userService.loadUserByUsername(authentication.getName());
+
+    return buildRefreshToken((User) userDetails);
+  }
+
+  @Transactional
+  public String rotateRefreshToken(String currentRefreshToken) {
+    int result = refreshTokenRepository.revokeTokenByTokenValue(currentRefreshToken);
+
+    if (result == 0) {
+      throw new DataNotFoundException("Token not found");
+    }
+
+    var user = userService.findUserByRefreshToken(currentRefreshToken);
+
+    return buildRefreshToken(user);
+  }
+
+  private String buildRefreshToken(User user) {
+
+    byte[] bytes = new byte[32];
     SecureRandom secureRandom = new SecureRandom();
     secureRandom.nextBytes(bytes);
 
@@ -68,17 +93,22 @@ public class TokenService {
         .withoutPadding()
         .encodeToString(bytes);
 
-    var userDetails = userService.loadUserByUsername(authentication.getName());
+    return persistBuiltToken(tokenValue, user).getToken();
+  }
+
+  private RefreshToken persistBuiltToken(String token, User user) {
 
     var currentLocalDateTime = LocalDateTime.now();
 
     var tokenEntity = new RefreshToken(
-        null, tokenValue,
+        null,
+        token,
         true,
-        (User) userDetails,
+        user,
         currentLocalDateTime,
         currentLocalDateTime.plusSeconds(refreshTokenExpiration));
 
-    return refreshTokenRepository.save(tokenEntity).getToken();
+    return refreshTokenRepository.save(tokenEntity);
+
   }
 }
