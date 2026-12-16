@@ -44,6 +44,19 @@ class RefreshTokenRepositoryTest {
     assertEquals(0, refreshTokenRepository.revokeTokenByTokenValue("missing-token"));
   }
 
+  @Test
+  void revokeTokenByTokenValueReturnsZeroWhenTokenIsAlreadyInactive() {
+    persistUserWithToken("inactive-refresh-token");
+    entityManager.flush();
+
+    RefreshToken token = refreshTokenRepository.findByToken("inactive-refresh-token").orElseThrow();
+    token.setActive(false);
+    entityManager.flush();
+    entityManager.clear();
+
+    assertEquals(0, refreshTokenRepository.revokeTokenByTokenValue("inactive-refresh-token"));
+  }
+
   private User persistUserWithToken(String tokenValue) {
     Role role = new Role();
     role.setRoleName("ROLE_USER");

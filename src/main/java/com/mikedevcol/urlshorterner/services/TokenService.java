@@ -18,6 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.mikedevcol.urlshorterner.exception.DataNotFoundException;
+import com.mikedevcol.urlshorterner.exception.InvalidTokenException;
 import com.mikedevcol.urlshorterner.models.RefreshToken;
 import com.mikedevcol.urlshorterner.models.User;
 import com.mikedevcol.urlshorterner.repository.RefreshTokenRepository;
@@ -67,15 +68,16 @@ public class TokenService {
 
     var userDetails = userService.loadUserByUsername(authentication.getName());
 
-    return buildRefreshToken((User) userDetails);
+    return buildRefreshToken((User) userDetails).getToken();
   }
 
   @Transactional
-  public String rotateRefreshToken(String currentRefreshToken) {
+  public RefreshToken rotateRefreshToken(String currentRefreshToken) {
     int result = refreshTokenRepository.revokeTokenByTokenValue(currentRefreshToken);
 
+    // TODO: Revoke all tokens by user after this
     if (result == 0) {
-      throw new DataNotFoundException("Token not found");
+      throw new InvalidTokenException("Invalid refresh token");
     }
 
     var user = userService.findUserByRefreshToken(currentRefreshToken);
@@ -83,7 +85,7 @@ public class TokenService {
     return buildRefreshToken(user);
   }
 
-  private String buildRefreshToken(User user) {
+  private RefreshToken buildRefreshToken(User user) {
 
     byte[] bytes = new byte[32];
     SecureRandom secureRandom = new SecureRandom();
@@ -93,7 +95,7 @@ public class TokenService {
         .withoutPadding()
         .encodeToString(bytes);
 
-    return persistBuiltToken(tokenValue, user).getToken();
+    return persistBuiltToken(tokenValue, user);
   }
 
   private RefreshToken persistBuiltToken(String token, User user) {

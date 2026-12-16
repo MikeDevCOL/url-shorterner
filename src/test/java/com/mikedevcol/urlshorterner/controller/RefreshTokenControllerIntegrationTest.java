@@ -101,6 +101,7 @@ class RefreshTokenControllerIntegrationTest {
         .cookie(new jakarta.servlet.http.Cookie("refresh_token", oldRefreshToken)))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.message").value("Refresh token has been rotated successfully"))
+        .andExpect(jsonPath("$.newAccessToken").isString())
         .andReturn();
 
     String replacementCookieHeader = rotationResult.getResponse().getHeader(HttpHeaders.SET_COOKIE);

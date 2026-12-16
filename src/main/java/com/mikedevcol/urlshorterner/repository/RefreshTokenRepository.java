@@ -14,7 +14,8 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, Long
 
   @Modifying
   @Query("""
-          UPDATE RefreshToken r SET r.isActive = false WHERE r.token = :token
+          UPDATE
+            RefreshToken r SET r.isActive = false WHERE r.token = :token AND r.isActive = true
       """)
   int revokeTokenByTokenValue(@Param("token") String token);
 
